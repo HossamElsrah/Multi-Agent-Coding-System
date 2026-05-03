@@ -54,6 +54,9 @@ def reviewer_node(state: dict) -> dict:
     response = llm.invoke(messages)
     result = response.content
 
+    # Extract the model used
+    model_used = response.response_metadata.get("model_name", "Unknown")
+
     # Parse verdict from the response
     verdict = "APPROVED"  # Default to APPROVED
     result_upper = result.upper()
@@ -67,7 +70,7 @@ def reviewer_node(state: dict) -> dict:
         "reviewer_result": result,
         "reviewer_verdict": verdict,
         "reviewer_retries": reviewer_retries,
-        "messages": [f"[Reviewer] Verdict: {verdict} (review #{reviewer_retries})"],
+        "messages": [f"[Reviewer] (Model: {model_used}) Verdict: {verdict} (review #{reviewer_retries})"],
     }
 
     if verdict == "NEEDS REFACTOR":

@@ -16,15 +16,28 @@ from config import MAX_TESTER_RETRIES, MAX_REVIEWER_RETRIES
 
 
 def file_saver_node(state: dict) -> dict:
-    """Save approved code to output/ directory."""
+    """Save approved code and architecture blueprint to output/ directory."""
+    import os
+    from config import OUTPUT_DIR
+
+    # Save blueprint
+    blueprint = state.get("blueprint", "")
+    if blueprint:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        blueprint_path = os.path.join(OUTPUT_DIR, "Architecture_Blueprint.md")
+        with open(blueprint_path, "w", encoding="utf-8") as f:
+            f.write(blueprint)
+
     code_to_save = state.get("final_code", "") or state.get("code", "")
     result = save_code_to_output(code_to_save)
+    
+    saved_msg = f"[File Saver] Saved {result['file_count']} code file(s) to output/: " + ", ".join(result["saved_files"])
+    if blueprint:
+        saved_msg += f"\n[File Saver] Saved Architecture_Blueprint.md"
+
     return {
         "saved_files": result["saved_files"],
-        "messages": [
-            f"[File Saver] Saved {result['file_count']} file(s) to output/: "
-            + ", ".join(result["saved_files"])
-        ],
+        "messages": [saved_msg],
     }
 
 

@@ -51,6 +51,7 @@ def tester_node(state: dict) -> dict:
 
     response = llm.invoke(messages)
     result = response.content
+    model_used = response.response_metadata.get("model_name", "Unknown")
 
     # Parse verdict from the response
     verdict = "PASS"  # Default to PASS
@@ -65,7 +66,7 @@ def tester_node(state: dict) -> dict:
         "tester_result": result,
         "tester_verdict": verdict,
         "tester_retries": tester_retries,
-        "messages": [f"[QA Engineer] Verdict: {verdict} (attempt {tester_retries})"],
+        "messages": [f"[QA Engineer] (Model: {model_used}) Verdict: {verdict} (attempt {tester_retries})"],
     }
 
     if verdict == "FAIL":

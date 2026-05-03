@@ -6,8 +6,9 @@ An autonomous, multi-agent AI framework built with **Python**, **LangGraph**, an
 - **Fully Autonomous Workflow**: Simply provide your requirements, and the agents handle the rest.
 - **Enterprise-Grade Architecture**: Prompts are strictly tuned to enforce SOLID principles, Dependency Injection, and Design Patterns.
 - **Self-Healing Code**: Built-in feedback loops. If the code fails tests or violates clean architecture, it is automatically routed back to the Developer agent for refactoring.
-- **Automated Persistence**: Parses generated agent outputs and automatically saves structured `.cs` files to your local disk.
-- **Auto-Routing LLMs**: Configured to use OpenRouter's auto-router (`openrouter/free`) to bypass free-tier rate limits and ensure maximum stability by dynamically selecting the best available model.
+- **Automated Nested Persistence**: Parses generated agent outputs and automatically saves structured `.cs` files into professional nested folder structures (e.g., `output/Services/`, `output/Interfaces/`) based on clean architecture.
+- **Blueprint Documentation**: Automatically saves the Architect's design blueprint as a markdown file (`Architecture_Blueprint.md`) alongside the generated code.
+- **Auto-Fallback LLMs**: Configured to try high-quality free models first (like Llama 3.3 70B and Qwen Coder). If they are offline or rate-limited, the system seamlessly falls back to the generic `openrouter/free` router to ensure the workflow never crashes.
 
 ## 🧠 The Agent Team
 The workflow is structured as a Directed Acyclic Graph (DAG) using LangGraph, consisting of 4 AI Agents and 1 Tool:
@@ -16,7 +17,7 @@ The workflow is structured as a Directed Acyclic Graph (DAG) using LangGraph, co
 2. **💻 The Developer**: Writes the actual C# code based on the blueprint, utilizing advanced features (Generics, Interfaces, LINQ).
 3. **🧪 The QA Engineer (Tester)**: Reviews the code, writes unit tests, and verifies logic. Returns a `PASS` or `FAIL` verdict.
 4. **🔬 The Reviewer**: The gatekeeper for Enterprise Quality. Evaluates the code against SOLID principles and design patterns. Returns `APPROVED` or `NEEDS REFACTOR`.
-5. **💾 File Saver (Tool)**: Extracts ````filename: X.cs```` code blocks from the final approved output and saves them locally.
+5. **💾 File Saver (Tool)**: Extracts ````filename: path/to/X.cs```` code blocks and saves them into nested folders. Also saves the architectural plan as `Architecture_Blueprint.md`.
 
 ## 🛠️ Technology Stack
 - **Orchestration:** [LangGraph](https://python.langchain.com/docs/langgraph) & [LangChain](https://python.langchain.com/)
@@ -69,17 +70,19 @@ python main.py
 ## ⚙️ Configuration & Customization
 You can easily tweak the framework to fit your specific needs.
 
-### Changing the LLM Models
-By default, the framework uses `openrouter/free` for all agents to prevent rate-limiting on new/free accounts. 
-If you have an OpenRouter balance and want to utilize massive models (like Llama 3.3 70B, Qwen Coder, or Gemma), open `config.py` and update the `MODELS` dictionary:
+### Changing the LLM Models (Fallback Strategy)
+The framework uses a smart Fallback Strategy. It first attempts to use powerful specific models defined in `PRIMARY_MODELS`. If the OpenRouter free-tier rate limit is reached, it automatically falls back to `FALLBACK_MODEL`.
+You can update these inside `config.py`:
 
 ```python
-MODELS = {
-    "architect": "google/gemma-3-27b-it",
-    "developer": "qwen/qwen3-coder",
-    "tester":    "nvidia/nemotron-3-super-120b-a12b",
-    "reviewer":  "google/gemma-3-27b-it",
+PRIMARY_MODELS = {
+    "architect": "meta-llama/llama-3.3-70b-instruct:free",
+    "developer": "qwen/qwen2.5-coder-32b-instruct:free",
+    "tester":    "google/gemma-3-27b-it:free",
+    "reviewer":  "meta-llama/llama-3.3-70b-instruct:free",
 }
+
+FALLBACK_MODEL = "openrouter/free"
 ```
 
 ### Modifying Agent Prompts

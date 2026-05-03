@@ -47,9 +47,11 @@ def architect_node(state: dict) -> dict:
     ]
 
     response = llm.invoke(messages)
-    blueprint = response.content
+
+    # Extract the model used (primary or fallback)
+    model_used = response.response_metadata.get("model_name", "Unknown")
 
     return {
-        "blueprint": blueprint,
-        "messages": [f"[Architect] Blueprint created successfully."],
+        "blueprint": response.content,
+        "messages": [f"[Architect] (Model: {model_used}) Blueprint created successfully."]
     }

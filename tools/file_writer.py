@@ -71,9 +71,14 @@ def save_code_to_output(text: str) -> dict:
         saved_files.append(filepath)
     else:
         for filename, code in code_blocks:
-            # Sanitize the filename
-            safe_filename = re.sub(r'[<>:"/\\|?*]', "_", filename)
+            # Sanitize but preserve slashes for directory structure
+            safe_filename = re.sub(r'[<>:"|?*]', "_", filename)
+            # Ensure no absolute paths escaping the output dir
+            safe_filename = safe_filename.lstrip("/\\")
             filepath = os.path.join(OUTPUT_DIR, safe_filename)
+
+            # Create any necessary directories
+            os.makedirs(os.path.dirname(filepath), exist_ok=True)
 
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(code)

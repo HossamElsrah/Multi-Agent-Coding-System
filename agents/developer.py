@@ -67,11 +67,13 @@ def developer_node(state: dict) -> dict:
     ]
 
     response = llm.invoke(messages)
-    code = response.content
+
+    # Extract the model used
+    model_used = response.response_metadata.get("model_name", "Unknown")
 
     return {
-        "code": code,
+        "code": response.content,
         "tester_feedback": "",    # Clear feedback after addressing it
         "reviewer_feedback": "",  # Clear feedback after addressing it
-        "messages": [f"[Developer] Code {'revised' if tester_feedback or reviewer_feedback else 'written'} successfully."],
+        "messages": [f"[Developer] (Model: {model_used}) Code {'revised' if tester_feedback or reviewer_feedback else 'written'} successfully."],
     }
