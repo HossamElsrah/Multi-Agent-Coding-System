@@ -84,7 +84,7 @@ MODELS = {
 
 ### Modifying Agent Prompts
 Want the framework to build Python apps instead of C#? Or want it to use specific libraries? 
-All agent instructions are centralized. Simply edit the prompts inside `core/prompts.py` to change the behavior of the entire team.
+All agent instructions are centralized. Simply edit the prompts inside `prompts/` (e.g. `prompts/developer_prompt.py`) to change the behavior of the entire team.
 
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome! Feel free to check the issues page.

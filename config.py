@@ -18,20 +18,18 @@ if not OPENROUTER_API_KEY:
     raise ValueError("OPENROUTER_API_KEY not found in .env file.")
 
 # ──────────────────────────────────────────────
-# Model Mapping
+# Model Configuration (with Fallbacks)
 # ──────────────────────────────────────────────
-# We use openrouter/free as an auto-router to avoid rate limits on specific models.
-# If you have an OpenRouter balance, you can use explicit models like:
-#   "architect": "google/gemma-3-27b-it"
-#   "developer": "qwen/qwen3-coder"
-#   "tester":    "nvidia/nemotron-3-super-120b-a12b"
-#   "reviewer":  "google/gemma-3-27b-it"
-MODELS = {
-    "architect": "openrouter/free",
-    "developer": "openrouter/free",
-    "tester":    "openrouter/free",
-    "reviewer":  "openrouter/free",
+# The system tries to use these high-quality free models first.
+# If they are rate-limited or offline, it falls back to the generic openrouter/free.
+PRIMARY_MODELS = {
+    "architect": "meta-llama/llama-3.3-70b-instruct:free",
+    "developer": "qwen/qwen2.5-coder-32b-instruct:free",
+    "tester":    "google/gemma-3-27b-it:free",
+    "reviewer":  "meta-llama/llama-3.3-70b-instruct:free",
 }
+
+FALLBACK_MODEL = "openrouter/free"
 
 # ──────────────────────────────────────────────
 # Output Settings

@@ -17,10 +17,6 @@ env/
 Miniconda3/
 miniconda3/
 
-# Project Specific
-output/
-outputs/
-
 # IDEs and Editors
 .vscode/
 .idea/

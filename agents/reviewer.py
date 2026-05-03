@@ -6,19 +6,25 @@ and actively strips away unnecessary complexity.
 """
 
 from langchain_openai import ChatOpenAI
-from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, MODELS
-from core.prompts import REVIEWER_PROMPT
+from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, PRIMARY_MODELS, FALLBACK_MODEL
+from prompts.reviewer_prompt import REVIEWER_PROMPT
 
 
 def _get_llm():
     """Create the LLM client for the Reviewer agent."""
-    return ChatOpenAI(
-        model=MODELS["reviewer"],
+    primary_llm = ChatOpenAI(
+        model=PRIMARY_MODELS["reviewer"],
         openai_api_key=OPENROUTER_API_KEY,
         openai_api_base=OPENROUTER_BASE_URL,
-        temperature=0.1,
-        max_tokens=8192,
+        max_retries=1,
     )
+    fallback_llm = ChatOpenAI(
+        model=FALLBACK_MODEL,
+        openai_api_key=OPENROUTER_API_KEY,
+        openai_api_base=OPENROUTER_BASE_URL,
+        max_retries=3,
+    )
+    return primary_llm.with_fallbacks([fallback_llm])
 
 
 def reviewer_node(state: dict) -> dict:

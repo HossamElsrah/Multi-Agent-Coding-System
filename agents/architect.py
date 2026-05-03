@@ -6,19 +6,25 @@ Focuses on flat architectures, clear class responsibilities, and simplicity.
 """
 
 from langchain_openai import ChatOpenAI
-from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, MODELS
-from core.prompts import ARCHITECT_PROMPT
+from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, PRIMARY_MODELS, FALLBACK_MODEL
+from prompts.architect_prompt import ARCHITECT_PROMPT
 
 
 def _get_llm():
     """Create the LLM client for the Architect agent."""
-    return ChatOpenAI(
-        model=MODELS["architect"],
+    primary_llm = ChatOpenAI(
+        model=PRIMARY_MODELS["architect"],
         openai_api_key=OPENROUTER_API_KEY,
         openai_api_base=OPENROUTER_BASE_URL,
-        temperature=0.4,
-        max_tokens=4096,
+        max_retries=1,  # Fail fast to trigger fallback
     )
+    fallback_llm = ChatOpenAI(
+        model=FALLBACK_MODEL,
+        openai_api_key=OPENROUTER_API_KEY,
+        openai_api_base=OPENROUTER_BASE_URL,
+        max_retries=3,
+    )
+    return primary_llm.with_fallbacks([fallback_llm])
 
 
 def architect_node(state: dict) -> dict:
