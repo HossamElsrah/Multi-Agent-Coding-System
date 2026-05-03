@@ -18,8 +18,14 @@ if not OPENROUTER_API_KEY:
     raise ValueError("OPENROUTER_API_KEY not found in .env file.")
 
 # ──────────────────────────────────────────────
-# Model Mapping (Free Tier via OpenRouter)
+# Model Mapping
 # ──────────────────────────────────────────────
+# We use openrouter/free as an auto-router to avoid rate limits on specific models.
+# If you have an OpenRouter balance, you can use explicit models like:
+#   "architect": "google/gemma-3-27b-it"
+#   "developer": "qwen/qwen3-coder"
+#   "tester":    "nvidia/nemotron-3-super-120b-a12b"
+#   "reviewer":  "google/gemma-3-27b-it"
 MODELS = {
     "architect": "openrouter/free",
     "developer": "openrouter/free",

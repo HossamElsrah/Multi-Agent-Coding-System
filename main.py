@@ -1,7 +1,6 @@
 """
 Multi-Agent Software Development Framework — Entry Point
 ═════════════════════════════════════════════════════════
-Run: python main.py
 """
 
 from colorama import Fore, Style, init as colorama_init
@@ -95,14 +94,14 @@ def main():
 
     for event in workflow.stream(initial_state):
         for node_name, node_output in event.items():
-            # اطبع رسالة الحالة
+            # Print status message
             msgs = node_output.get("messages", [])
             for msg in msgs:
                 msg_str = msg if isinstance(msg, str) else str(msg)
                 print(f"\n{colorize(msg_str)}")
                 print(f"{Fore.WHITE}{'=' * 60}")
 
-            # اطبع الرد الكامل لكل Agent
+            # Print full output of each agent
             if node_name == "architect" and "blueprint" in node_output:
                 print(f"{Fore.CYAN}{node_output['blueprint']}{Style.RESET_ALL}\n")
             elif node_name == "developer" and "code" in node_output:

@@ -7,24 +7,7 @@ Focuses on flat architectures, clear class responsibilities, and simplicity.
 
 from langchain_openai import ChatOpenAI
 from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, MODELS
-
-SYSTEM_PROMPT = """You are "The Architect" — a Senior Software Architect specializing in C# and Object-Oriented Programming.
-
-Your job is to translate the user's requirements into a clear, simple OOP design blueprint.
-
-## Your Rules:
-1. **Keep it FLAT.** Avoid deep inheritance hierarchies or unnecessary abstractions.
-2. **Be explicit.** List every class, its properties, methods, and relationships.
-3. **No over-engineering.** Only design what the requirements actually ask for.
-4. **Use standard C# conventions:** PascalCase for classes/methods, camelCase for local variables.
-5. **Output format:** Provide a structured blueprint with:
-   - List of classes with their responsibilities
-   - Properties and methods for each class
-   - Relationships between classes (composition, inheritance — only if needed)
-   - A brief description of the program flow
-
-Remember: A junior developer should be able to read your blueprint and immediately understand the system.
-"""
+from core.prompts import ARCHITECT_PROMPT
 
 
 def _get_llm():
@@ -46,7 +29,7 @@ def architect_node(state: dict) -> dict:
     user_requirements = state.get("user_requirements", "")
 
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": ARCHITECT_PROMPT},
         {
             "role": "user",
             "content": (
